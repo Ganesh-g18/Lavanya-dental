@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
-// GitHub Pages serves this repo at /Voyager-nuts, so the build needs that
-// prefix. The deploy workflow sets NEXT_PUBLIC_BASE_PATH. A local build
-// without it stays at the site root.
+// GitHub Pages serves this repo at /Lavanya-dental, so the build needs that
+// prefix. Set NEXT_PUBLIC_BASE_PATH=/Lavanya-dental for the GitHub Pages
+// build. A local build without it stays at the site root.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 const nextConfig = {
