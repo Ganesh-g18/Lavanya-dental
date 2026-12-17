@@ -1,7 +1,7 @@
 'use client';
-import { ShieldCheck, Leaf, Snowflake, MapPin, Instagram, Facebook, Youtube, Phone, Clock } from 'lucide-react';
+import { ShieldCheck, Leaf, Snowflake, MapPin, Instagram, Facebook, Youtube, Phone, Clock, MessageCircle } from 'lucide-react';
 import { useStore } from '@/lib/store';
-import { CLINIC_EMAIL, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF } from '@/lib/data';
+import { CLINIC_EMAIL, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF, CLINIC_WHATSAPP, CLINIC_WHATSAPP_HREF } from '@/lib/data';
 
 const trust = [
   { icon: ShieldCheck, title: 'Safe & Sterile Protocols', sub: 'Strict hygiene standards' },
@@ -54,6 +54,7 @@ export default function Footer() {
             <li className="flex items-start gap-2"><MapPin size={15} className="mt-0.5 shrink-0 text-brass" /><span>Annanur &amp; Ayappakkam, Chennai 600077</span></li>
             <li className="flex items-center gap-2"><Clock size={15} className="shrink-0 text-brass" /><span>{CLINIC_HOURS}</span></li>
             <li><a href={CLINIC_PHONE_HREF} className="flex items-center gap-2 hover:text-saffron"><Phone size={15} className="shrink-0 text-brass" />{CLINIC_PHONE}</a></li>
+            <li><a href={CLINIC_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-saffron"><MessageCircle size={15} className="shrink-0 text-brass" />{CLINIC_WHATSAPP} (WhatsApp)</a></li>
             <li><a href={`mailto:${CLINIC_EMAIL}`} className="flex items-center gap-2 break-all hover:text-saffron">{CLINIC_EMAIL}</a></li>
           </ul>
         </div>

@@ -10,6 +10,8 @@ export const CLINIC_NAME = 'Lavanya Dental Care';
 export const CLINIC_BRANCHES = 'Annanur & Ayappakkam';
 export const CLINIC_PHONE = '+91 93453 07232';
 export const CLINIC_PHONE_HREF = 'tel:+919345307232';
+export const CLINIC_WHATSAPP = '+91 73389 38672';
+export const CLINIC_WHATSAPP_HREF = 'https://wa.me/917338938672';
 export const CLINIC_EMAIL = 'lavanyadentalcare4u@gmail.com';
 export const CLINIC_HOURS = 'Mon – Sat · 9:30 AM – 8:30 PM';
 

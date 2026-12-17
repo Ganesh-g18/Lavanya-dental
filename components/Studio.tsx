@@ -1,8 +1,8 @@
 'use client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, CalendarCheck, MapPin, Phone, Clock, User, Sparkles, ShieldCheck } from 'lucide-react';
+import { Check, CalendarCheck, MapPin, Phone, Clock, User, Sparkles, ShieldCheck, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { PACKAGES, SERVICES, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF } from '@/lib/data';
+import { PACKAGES, SERVICES, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF, CLINIC_WHATSAPP, CLINIC_WHATSAPP_HREF } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { Eyebrow, Reveal } from './ui';
 
@@ -116,6 +116,7 @@ export default function Studio() {
               <p className="flex items-start gap-3 text-sm"><MapPin size={17} className="mt-0.5 shrink-0 text-saffron" /><span><b className="block">Ayappakkam Branch</b><span className="text-muted">No: 5, Thiruverkadu Main Road, Near Sri Amman Traders, Ayappakkam, Chennai 600077</span></span></p>
               <p className="flex items-center gap-3 text-sm"><Clock size={17} className="shrink-0 text-saffron" /><span className="text-muted">{CLINIC_HOURS}</span></p>
               <a href={CLINIC_PHONE_HREF} className="flex items-center gap-3 text-sm font-bold hover:text-saffronDark"><Phone size={17} className="shrink-0 text-saffron" />{CLINIC_PHONE}</a>
+              <a href={CLINIC_WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm font-bold hover:text-saffronDark"><MessageCircle size={17} className="shrink-0 text-saffron" />{CLINIC_WHATSAPP} (WhatsApp)</a>
               <p className="flex items-center gap-3 text-xs text-muted"><ShieldCheck size={15} className="shrink-0 text-cardamom" /> Safe &amp; sterile protocols · In-clinic RVG X-ray</p>
             </div>
           </Reveal>
