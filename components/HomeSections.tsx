@@ -4,7 +4,7 @@ import { ArrowRight, ArrowDown, Sparkles, Leaf, HandHeart, PackageCheck, Chevron
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PRODUCTS, BRANCH_STORY, CLINIC_BRANCHES, type Product } from '@/lib/data';
+import { SERVICES, BRANCH_STORY, CLINIC_BRANCHES, type Service } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import ProductCard from './ProductCard';
 import { Reveal, MagneticButton, TiltCard, Eyebrow, EASE } from './ui';
@@ -255,7 +255,7 @@ export function ServicesCarousel() {
         </div>
       </div>
       <div ref={track} data-lenis-prevent className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-        {PRODUCTS.slice(0, 5).map((p, i) => (
+        {SERVICES.slice(0, 5).map((p, i) => (
           <div key={p.id} className="w-[300px] shrink-0 snap-start sm:w-[340px]"><ProductCard p={p} index={i} /></div>
         ))}
       </div>
@@ -392,7 +392,7 @@ export function StatsBar() {
 /* ---------------- NEO-MUGHAL ROYAL HERO ---------------- */
 export function RoyalHero() {
   const go = useStore((s) => s.go);
-  const picks = [PRODUCTS[0], PRODUCTS[1], PRODUCTS[2]];
+  const picks = [SERVICES[0], SERVICES[1], SERVICES[2]];
   const [idx, setIdx] = useState(0);
   const active = picks[idx];
   const mx = useMotionValue(0);
@@ -512,7 +512,7 @@ export function RoyalHero() {
 }
 
 /* ---------------- WELLNESS & OCCASION PILLS ---------------- */
-const WELLNESS_PILLS: { label: string; test: (p: Product) => boolean }[] = [
+const WELLNESS_PILLS: { label: string; test: (p: Service) => boolean }[] = [
   { label: 'Pain & Toothache', test: (p) => p.benefit.includes('Pain Relief') },
   { label: 'Kids Dental Care', test: (p) => p.benefit.includes('Kids Care') },
   { label: 'Braces & Alignment', test: (p) => p.benefit.includes('Alignment') },
@@ -524,7 +524,7 @@ const WELLNESS_PILLS: { label: string; test: (p: Product) => boolean }[] = [
 export function WellnessShowcase() {
   const [pill, setPill] = useState(WELLNESS_PILLS[0].label);
   const active = WELLNESS_PILLS.find((x) => x.label === pill) ?? WELLNESS_PILLS[0];
-  const list = PRODUCTS.filter(active.test);
+  const list = SERVICES.filter(active.test);
   return (
     <section id="wellness" className="bg-sand/60 py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -566,7 +566,7 @@ const SWISS_HOTSPOTS = [
 
 export function SwissHero() {
   const go = useStore((s) => s.go);
-  const active = PRODUCTS[0];
+  const active = SERVICES[0];
   const [loupe, setLoupe] = useState<{ x: number; y: number } | null>(null);
   const [hot, setHot] = useState(0);
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -657,7 +657,7 @@ export function SwissHero() {
   );
 }
 
-const SWISS_GOALS: { label: string; test: (p: Product) => boolean }[] = [
+const SWISS_GOALS: { label: string; test: (p: Service) => boolean }[] = [
   { label: 'Pain Relief', test: (p) => p.benefit.includes('Pain Relief') },
   { label: 'Kids Dentistry', test: (p) => p.benefit.includes('Kids Care') },
   { label: 'Braces & Alignment', test: (p) => p.benefit.includes('Alignment') },
@@ -669,7 +669,7 @@ const SWISS_GOALS: { label: string; test: (p: Product) => boolean }[] = [
 export function SwissGoalMatrix() {
   const [goal, setGoal] = useState(SWISS_GOALS[0].label);
   const activeGoal = SWISS_GOALS.find((x) => x.label === goal) ?? SWISS_GOALS[0];
-  const list = PRODUCTS.filter(activeGoal.test);
+  const list = SERVICES.filter(activeGoal.test);
   return (
     <section id="swiss-matrix" className="border-t border-ink/15 bg-page py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

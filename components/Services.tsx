@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { PRODUCTS, CATEGORIES, BENEFITS, type Product } from '@/lib/data';
+import { SERVICES, CATEGORIES, BENEFITS, type Service } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import ProductCard from './ProductCard';
 import { Eyebrow, Stars } from './ui';
@@ -16,7 +16,7 @@ export default function Services() {
   const [showFilters, setShowFilters] = useState(false);
   const [ledgerView, setLedgerView] = useState(false);
 
-  const filtered = useMemo(() => PRODUCTS.filter((p) => {
+  const filtered = useMemo(() => SERVICES.filter((p) => {
     const matchesCat = cat === 'All' || p.category === cat;
     const matchesBen = benefit === 'All Concerns' || p.benefit.includes(benefit);
     const matchesQ = !q || `${p.name} ${p.tagline} ${p.category} ${p.description}`.toLowerCase().includes(q.toLowerCase());
@@ -62,7 +62,7 @@ export default function Services() {
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{swiss ? <><span className="font-mono font-bold tabular-nums text-ink">{filtered.length}/{PRODUCTS.length}</span> services listed</> : <><b className="text-ink">{filtered.length}</b> of {PRODUCTS.length} services</>}</p>
+        <p className="text-sm text-muted">{swiss ? <><span className="font-mono font-bold tabular-nums text-ink">{filtered.length}/{SERVICES.length}</span> services listed</> : <><b className="text-ink">{filtered.length}</b> of {SERVICES.length} services</>}</p>
         {swiss && (
           <div className="flex border border-ink/25 font-mono text-[11px] font-bold uppercase tracking-[0.14em]" role="group" aria-label="Services view">
             <button onClick={() => setLedgerView(false)} aria-pressed={!ledgerView} className={`px-3.5 py-2 transition-colors ${!ledgerView ? 'bg-ink text-cream' : 'bg-card text-muted hover:text-ink'}`}>Grid</button>
@@ -112,7 +112,7 @@ export default function Services() {
   );
 }
 
-function SwissLedgerRows({ items }: { items: Product[] }) {
+function SwissLedgerRows({ items }: { items: Service[] }) {
   const setQuickView = useStore((s) => s.setQuickView);
   const [hover, setHover] = useState<{ id: string; y: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);

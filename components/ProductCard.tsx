@@ -1,11 +1,11 @@
 'use client';
 import { motion } from 'framer-motion';
 import { Eye, Clock } from 'lucide-react';
-import type { Product } from '@/lib/data';
+import type { Service } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { Stars, EASE } from './ui';
 
-export default function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
+export default function ProductCard({ p, index = 0 }: { p: Service; index?: number }) {
   const setQuickView = useStore((s) => s.setQuickView);
   const theme = useStore((s) => s.theme);
   const swiss = theme === 'swiss';

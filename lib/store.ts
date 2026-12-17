@@ -1,16 +1,16 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Product } from './data';
+import type { Service } from './data';
 import { applyTheme, getTheme, type ThemeId } from './themes';
 
 interface State {
   view: 'home' | 'services' | 'packages';
-  quickView: Product | null;
+  quickView: Service | null;
   bookedPackage: string | null;
   theme: ThemeId;
   setTheme: (t: ThemeId) => void;
   go: (v: State['view']) => void;
-  setQuickView: (p: Product | null) => void;
+  setQuickView: (p: Service | null) => void;
   setBookedPackage: (id: string | null) => void;
 }
 export const useStore = create<State>()(

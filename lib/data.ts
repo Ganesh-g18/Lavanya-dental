@@ -1,4 +1,4 @@
-export interface Product {
+export interface Service {
   id: string; name: string; tagline: string; category: string;
   benefit: string[]; image: string; badge?: string; rating: number; reviews: number;
   duration: string; description: string;
@@ -16,7 +16,7 @@ export const CLINIC_HOURS = 'Mon – Sat · 9:30 AM – 8:30 PM';
 const img = (id: string) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1100&q=80`;
 
-export const PRODUCTS: Product[] = [
+export const SERVICES: Service[] = [
   {
     id: 'root-canal', name: 'Root Canal Treatment', tagline: 'Painless single-visit RCT with rotary endodontics',
     category: 'Root Canal', benefit: ['Pain Relief', 'Tooth Saving'],

@@ -2,12 +2,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, CalendarCheck, MapPin, Phone, Clock, User, Sparkles, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { PACKAGES, PRODUCTS, BRANCH_LIST, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF } from '@/lib/data';
+import { PACKAGES, SERVICES, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { Eyebrow, Reveal } from './ui';
 
 const TIME_SLOTS = ['10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM', '6:00 PM – 8:30 PM'];
-const INTERESTS = [...PACKAGES.map((p) => p.name), ...PRODUCTS.map((p) => p.name), 'General Consultation'];
+const INTERESTS = [...PACKAGES.map((p) => p.name), ...SERVICES.map((p) => p.name), 'General Consultation'];
 
 export default function Studio() {
   const theme = useStore((s) => s.theme);
@@ -16,7 +16,7 @@ export default function Studio() {
   const setBookedPackage = useStore((s) => s.setBookedPackage);
   const [chosen, setChosen] = useState(PACKAGES[0].id);
   const [form, setForm] = useState({
-    name: '', phone: '', branch: BRANCH_LIST[0], interest: PACKAGES[0].name, date: '', slot: TIME_SLOTS[0], notes: '',
+    name: '', phone: '', interest: PACKAGES[0].name, date: '', slot: TIME_SLOTS[0], notes: '',
   });
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -61,7 +61,7 @@ export default function Studio() {
         Complete care for your <em className="text-saffronDark">smile</em>
       </h1>
       <p className="mt-4 max-w-xl text-muted">
-        Choose a smile package, then book a visit at Annanur or Ayappakkam. Our team will confirm your slot by phone.
+        Choose a smile package, then book a visit. Our team will confirm your slot by phone.
       </p>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -105,7 +105,7 @@ export default function Studio() {
             <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-saffron">
               <span className="inline-block h-px w-10 bg-saffron" /> Book an appointment
             </p>
-            <h2 className="mt-3 font-serif-luxe text-3xl font-semibold leading-tight sm:text-4xl">Book a visit at your <em className="text-saffronDark">nearest branch</em></h2>
+            <h2 className="mt-3 font-serif-luxe text-3xl font-semibold leading-tight sm:text-4xl">Book a visit</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
               Share your details and we will call you back to confirm the date and time. For urgent pain or same-day care, please call us directly.
             </p>
@@ -129,7 +129,7 @@ export default function Studio() {
                   className="py-6 text-center">
                   <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cardamom text-cream"><CalendarCheck size={28} /></span>
                   <h3 className="mt-4 font-serif-luxe text-3xl font-semibold">Thank you, {form.name.trim().split(' ')[0]}!</h3>
-                  <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Your appointment request for <b className="text-ink">{form.interest}</b> at <b className="text-ink">{form.branch}</b> on <b className="text-ink">{form.date}</b> ({form.slot}) is noted. Our team will call you on {form.phone} to confirm.</p>
+                  <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Your appointment request for <b className="text-ink">{form.interest}</b> on <b className="text-ink">{form.date}</b> ({form.slot}) is noted. Our team will call you on {form.phone} to confirm.</p>
                   <p className="mt-3 text-xs font-semibold text-cardamom">This form does not send data to a server. Please call us if you need an earlier slot.</p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <a href={CLINIC_PHONE_HREF} className="inline-flex items-center gap-2 rounded-full bg-espresso px-6 py-3 text-xs font-bold text-cream hover:bg-saffron hover:text-ink"><Phone size={14} /> Call {CLINIC_PHONE}</a>
@@ -150,12 +150,6 @@ export default function Studio() {
                     <Field label="Mobile number">
                       <input value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/[^\d+\s]/g, '').slice(0, 14))} placeholder="10-digit mobile" inputMode="tel" autoComplete="tel"
                         className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
-                    </Field>
-                    <Field label="Branch">
-                      <select value={form.branch} onChange={(e) => update('branch', e.target.value)}
-                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron">
-                        {BRANCH_LIST.map((b) => <option key={b}>{b}</option>)}
-                      </select>
                     </Field>
                     <Field label="Service or package">
                       <select value={form.interest} onChange={(e) => update('interest', e.target.value)}
