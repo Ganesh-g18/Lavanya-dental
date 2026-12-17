@@ -32,8 +32,8 @@ export const THEMES: ThemeDef[] = [
   },
   {
     id: 'midnight',
-    name: 'Midnight Espresso',
-    tagline: 'Dark roast browns, soft gold glow',
+    name: 'Midnight Charcoal',
+    tagline: 'Deep charcoal, soft gold glow',
     fonts: 'Playfair Display · Inter',
     swatches: ['#17120E', '#C58B38', '#2A231B', '#7A927F'],
     vars: v({
@@ -92,8 +92,8 @@ export const THEMES: ThemeDef[] = [
   },
   {
     id: 'swiss',
-    name: 'Swiss Apothecary',
-    tagline: 'Chalk paper, carbon hairlines, pistachio lime',
+    name: 'Swiss Clinical',
+    tagline: 'Chalk paper, carbon hairlines, fresh lime',
     fonts: 'Space Grotesk · Instrument Serif · JetBrains Mono',
     swatches: ['#F4F3EF', '#B8D843', '#141413', '#C84B31'],
     vars: v({

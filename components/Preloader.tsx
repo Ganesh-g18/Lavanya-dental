@@ -52,7 +52,7 @@ export default function Preloader() {
           <motion.div initial={{ scale: 0.45, opacity: 0, x: '-50%', y: '-50%' }} animate={{ scale: 1, opacity: 1, x: '-50%', y: '-50%' }} transition={{ duration: 1.05, ease: threadEase }}
             className="absolute left-1/2 top-1/2 flex aspect-[3/4.1] w-[min(72vw,320px)] flex-col items-center justify-center rounded-b-[2rem] rounded-t-[999px] bg-espresso text-cream shadow-luxe ring-4 ring-saffron/70 ring-offset-4 ring-offset-page">
             <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.35, duration: 0.7, ease }}
-              className="flex h-20 w-20 items-center justify-center rounded-full rounded-t-[999px] border border-brass/50 font-serif-luxe text-4xl font-bold text-saffron">V</motion.span>
+              className="flex h-20 w-20 items-center justify-center rounded-full rounded-t-[999px] border border-brass/50 font-serif-luxe text-4xl font-bold text-saffron">L</motion.span>
             <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7, ease }}
               className="mt-5 font-serif-luxe text-3xl font-semibold">Lavanya <span className="italic text-saffron">Dental</span></motion.p>
             <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.65, duration: 0.7, ease }} className="gold-line mt-4 w-44 origin-center" />
@@ -76,7 +76,7 @@ export default function Preloader() {
           <motion.line x1="4" y1="6" x2="316" y2="6" stroke="#D4AF37" strokeWidth="1.4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.05, ease: threadEase }} />
         </motion.svg>
         <motion.span initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease }}
-          className="flex h-20 w-20 items-center justify-center rounded-full font-serif-luxe text-4xl font-bold text-brass ring-1 ring-saffron/60">V</motion.span>
+          className="flex h-20 w-20 items-center justify-center rounded-full font-serif-luxe text-4xl font-bold text-brass ring-1 ring-saffron/60">L</motion.span>
                     <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7, ease }}
           className="mt-5 font-serif-luxe text-3xl font-semibold">Lavanya <span className="text-saffron">Dental</span></motion.p>
         <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.4, duration: 0.7, ease }}

@@ -6,13 +6,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Preloader from '@/components/Preloader';
-import CartDrawer from '@/components/CartDrawer';
 import QuickView from '@/components/QuickView';
 import SpotlightAura from '@/components/SpotlightAura';
 import Shop from '@/components/Shop';
 import Studio from '@/components/Studio';
-import SwissStudio from '@/components/SwissStudio';
-import Checkout from '@/components/Checkout';
 import { Hero, RoyalHero, SwissHero, WellnessShowcase, SwissGoalMatrix, SwissLedger, Marquee, Bento, OriginExplorer, Bestsellers, GiftingBanner, Ritual, StatsBar } from '@/components/HomeSections';
 import { useStore } from '@/lib/store';
 import { applyTheme, getTheme } from '@/lib/themes';
@@ -22,9 +19,9 @@ export default function Page() {
   const theme = useStore((s) => s.theme);
 
   useLayoutEffect(() => {
-    // Load the saved theme and cart after the first render. Rendering with
-    // the saved theme at once mismatched the server page and stopped the
-    // saved colours from being applied.
+    // Load the saved theme after the first render. Rendering with the saved
+    // theme at once mismatched the server page and stopped the saved colours
+    // from being applied.
     useStore.persist.rehydrate();
     useStore.subscribe((s) => { applyTheme(getTheme(s.theme)); });
     applyTheme(getTheme(useStore.getState().theme));
@@ -64,13 +61,11 @@ export default function Page() {
               <Ritual />
             </>
           )}
-          {view === 'shop' && <Shop />}
-          {view === 'studio' && (theme === 'swiss' ? <SwissStudio /> : <Studio />)}
-          {view === 'checkout' && <Checkout />}
+          {view === 'services' && <Shop />}
+          {view === 'packages' && <Studio />}
         </motion.main>
       </AnimatePresence>
       <Footer />
-      <CartDrawer />
       <QuickView />
     </div>
   );

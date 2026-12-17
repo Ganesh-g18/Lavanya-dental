@@ -2,8 +2,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { PRODUCTS, CATEGORIES, BENEFITS, ORIGINS, inr, type Product } from '@/lib/data';
-import { useStore, productLine } from '@/lib/store';
+import { PRODUCTS, CATEGORIES, BENEFITS, type Product } from '@/lib/data';
+import { useStore } from '@/lib/store';
 import ProductCard from './ProductCard';
 import { Eyebrow, Stars } from './ui';
 
@@ -11,23 +11,19 @@ export default function Shop() {
   const theme = useStore((s) => s.theme);
   const swiss = theme === 'swiss';
   const [cat, setCat] = useState('All');
-  const [benefit, setBenefit] = useState('All Benefits');
-  const [origin, setOrigin] = useState('All Origins');
-  const [maxPrice, setMaxPrice] = useState(2600);
+  const [benefit, setBenefit] = useState('All Concerns');
   const [q, setQ] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [ledgerView, setLedgerView] = useState(false);
 
   const filtered = useMemo(() => PRODUCTS.filter((p) => {
-    const matchesCat = cat === 'All' || p.category === cat || (cat === 'Festive Hampers' && p.benefit.includes('Festive Gifting'));
-    const matchesBen = benefit === 'All Benefits' || p.benefit.includes(benefit);
-    const matchesOrg = origin === 'All Origins' || p.origin === origin;
-    const matchesPrice = p.prices['500g'] <= maxPrice;
-    const matchesQ = !q || `${p.name} ${p.origin} ${p.category}`.toLowerCase().includes(q.toLowerCase());
-    return matchesCat && matchesBen && matchesOrg && matchesPrice && matchesQ;
-  }), [cat, benefit, origin, maxPrice, q]);
+    const matchesCat = cat === 'All' || p.category === cat;
+    const matchesBen = benefit === 'All Concerns' || p.benefit.includes(benefit);
+    const matchesQ = !q || `${p.name} ${p.tagline} ${p.category} ${p.description}`.toLowerCase().includes(q.toLowerCase());
+    return matchesCat && matchesBen && matchesQ;
+  }), [cat, benefit, q]);
 
-  const clear = () => { setCat('All'); setBenefit('All Benefits'); setOrigin('All Origins'); setMaxPrice(2600); setQ(''); };
+  const clear = () => { setCat('All'); setBenefit('All Concerns'); setQ(''); };
 
   const filterPanel = (
     <div className="space-y-7">
@@ -41,29 +37,13 @@ export default function Shop() {
         </div>
       </div>
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-muted">Health benefit</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-muted">Your concern</p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {BENEFITS.map((b) => (
             <button key={b} onClick={() => setBenefit(b)} aria-pressed={benefit === b}
               className={`rounded-full px-3.5 py-2 text-xs font-bold transition-all ${benefit === b ? 'bg-cardamom text-onaccent shadow' : 'bg-card text-muted ring-1 ring-ink/10 hover:ring-cardamom'}`}>{b}</button>
           ))}
         </div>
-      </div>
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-muted">Origin</p>
-        <select value={origin} onChange={(e) => setOrigin(e.target.value)} aria-label="Filter by origin"
-          className="mt-2.5 w-full rounded-full bg-card px-4 py-2.5 text-sm font-semibold ring-1 ring-ink/10 focus:outline-none focus:ring-saffron">
-          <option>All Origins</option>
-          {ORIGINS.map((o) => <option key={o}>{o}</option>)}
-        </select>
-      </div>
-      <div>
-        <p className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.24em] text-muted">
-          <span>Max price</span><span className="text-sm normal-case tracking-normal text-saffronDark">{inr(maxPrice)}</span>
-        </p>
-        <input type="range" min={350} max={2600} step={50} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="mt-3 w-full" aria-label="Maximum price" />
-        <div className="flex justify-between text-[10px] font-semibold text-muted"><span>{inr(350)}</span><span>{inr(2600)}+</span></div>
       </div>
       <button onClick={clear} className="flex items-center gap-1.5 text-xs font-bold text-saffronDark hover:underline"><X size={13} /> Clear all filters</button>
     </div>
@@ -76,15 +56,15 @@ export default function Shop() {
         <h1 className="font-serif-luxe text-4xl font-semibold sm:text-5xl">{swiss ? <>Service <em>index</em></> : <>Our <em className="text-saffronDark">services</em></>}</h1>
         <div className="relative w-full max-w-xs">
           <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services…" aria-label="Search products"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services…" aria-label="Search dental services"
             className="w-full rounded-full bg-card py-3 pl-11 pr-4 text-sm shadow-soft ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
         </div>
       </div>
 
       <div className="mt-8 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{swiss ? <><span className="font-mono font-bold text-ink tabular-nums">{filtered.length}/{PRODUCTS.length}</span> services indexed</> : <><b className="text-ink">{filtered.length}</b> of {PRODUCTS.length} services</>}</p>
+        <p className="text-sm text-muted">{swiss ? <><span className="font-mono font-bold tabular-nums text-ink">{filtered.length}/{PRODUCTS.length}</span> services listed</> : <><b className="text-ink">{filtered.length}</b> of {PRODUCTS.length} services</>}</p>
         {swiss && (
-          <div className="flex border border-ink/25 font-mono text-[11px] font-bold uppercase tracking-[0.14em]" role="group" aria-label="Catalogue view">
+          <div className="flex border border-ink/25 font-mono text-[11px] font-bold uppercase tracking-[0.14em]" role="group" aria-label="Services view">
             <button onClick={() => setLedgerView(false)} aria-pressed={!ledgerView} className={`px-3.5 py-2 transition-colors ${!ledgerView ? 'bg-ink text-cream' : 'bg-card text-muted hover:text-ink'}`}>Grid</button>
             <button onClick={() => setLedgerView(true)} aria-pressed={ledgerView} className={`px-3.5 py-2 transition-colors ${ledgerView ? 'bg-ink text-cream' : 'bg-card text-muted hover:text-ink'}`}>Index Ledger</button>
           </div>
@@ -109,7 +89,7 @@ export default function Shop() {
           {filtered.length === 0 ? (
             <div className="rounded-[1.6rem] bg-card px-6 py-20 text-center shadow-soft">
               <p className="font-serif-luxe text-3xl font-semibold">No services match that search — yet</p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Try widening the price range or clearing a filter.</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Try clearing a filter or call us to ask about a treatment.</p>
               <button onClick={clear} className="mt-5 rounded-full bg-saffron px-6 py-3 text-sm font-bold text-onaccent">Clear filters</button>
             </div>
           ) : swiss && ledgerView ? (
@@ -132,10 +112,8 @@ export default function Shop() {
   );
 }
 
-
 function SwissLedgerRows({ items }: { items: Product[] }) {
   const setQuickView = useStore((s) => s.setQuickView);
-  const addToCart = useStore((s) => s.addToCart);
   const [hover, setHover] = useState<{ id: string; y: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -147,7 +125,7 @@ function SwissLedgerRows({ items }: { items: Product[] }) {
     <div ref={wrapRef} className="relative border border-ink/20 bg-card" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
       <div aria-hidden className="pointer-events-none absolute right-[176px] top-0 z-0 hidden h-full w-px bg-ink/10 lg:block" />
       <div className="grid grid-cols-[52px_1fr_auto] items-center gap-3 border-b border-ink bg-sand/80 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted sm:grid-cols-[64px_1fr_150px_180px]">
-        <span>Idx</span><span>Service</span><span className="hidden sm:inline">Details</span><span className="text-right">Price</span>
+        <span>Idx</span><span>Service</span><span className="hidden sm:inline">Duration</span><span className="text-right">Details</span>
       </div>
       <AnimatePresence initial={false}>
         {items.map((p, i) => (
@@ -159,17 +137,13 @@ function SwissLedgerRows({ items }: { items: Product[] }) {
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold">{p.name}</span>
               <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                <span>{p.origin}</span><span className="inline-flex items-center gap-1 normal-case tracking-normal"><Stars n={p.rating} /><span className="font-bold text-ink">{p.rating.toFixed(1)}</span></span>
+                <span>{p.category}</span><span className="inline-flex items-center gap-1 normal-case tracking-normal"><Stars n={p.rating} /><span className="font-bold text-ink">{p.rating.toFixed(1)}</span></span>
               </span>
             </span>
-            <span className="hidden font-mono text-[11px] tabular-nums text-muted sm:inline">{p.harvest.replace('Harvested', 'Harv.').replace('Picked', 'Pick.')}</span>
-            <span className="flex items-center justify-end gap-2">
-              <span className="text-right font-mono">
-                <span className="block text-sm font-bold tabular-nums">{inr(p.prices['500g'])}</span>
-
-              </span>
-              <button aria-label={`Add ${p.name} to cart`} onClick={(e) => { e.stopPropagation(); addToCart(productLine(p, '500g')); }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center bg-saffron font-mono text-sm font-bold text-ink transition-colors hover:bg-ink hover:text-cream">+</button>
+            <span className="hidden font-mono text-[11px] text-muted sm:inline">{p.duration}</span>
+            <span className="flex items-center justify-end">
+              <button aria-label={`View details for ${p.name}`} onClick={(e) => { e.stopPropagation(); setQuickView(p); }}
+                className="h-9 shrink-0 bg-saffron px-3.5 font-mono text-[11px] font-bold uppercase text-ink transition-colors hover:bg-ink hover:text-cream">View</button>
             </span>
           </motion.div>
         ))}

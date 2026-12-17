@@ -1,4 +1,4 @@
-/* Voyager Nuts — global styles (theme variables live in lib/themes.ts styles) */
+/* Lavanya Dental Care — global styles (theme variables live in lib/themes.ts styles) */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -93,7 +93,7 @@ input[type=range] { accent-color: rgb(var(--t-accent)); }
 @media (prefers-reduced-motion: reduce) { .royal-spin { animation: none !important; } }
 
 /* Swiss Editorial Apothecary — chalk paper, carbon hairlines, square corners,
-   pistachio lime seals. Tokens recolor the site; these rules sharpen it.
+   fresh lime accents. Tokens recolor the site; these rules sharpen it.
    Scoped to swiss only so other looks stay untouched. */
 [data-theme='swiss'] * { border-radius: 0 !important; }
 [data-theme='swiss'] .swiss-loupe { border-radius: 9999px !important; }

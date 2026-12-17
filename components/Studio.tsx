@@ -1,270 +1,204 @@
 'use client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Gift, Sparkles, PenLine, BadgePercent, Building2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { BOX_FINISHES, HAMPER_ITEMS, SLOT_OPTIONS, inr } from '@/lib/data';
+import { Check, CalendarCheck, MapPin, Phone, Clock, User, Sparkles, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { PACKAGES, PRODUCTS, BRANCH_LIST, CLINIC_HOURS, CLINIC_PHONE, CLINIC_PHONE_HREF } from '@/lib/data';
 import { useStore } from '@/lib/store';
-import { Eyebrow, EASE } from './ui';
+import { Eyebrow, Reveal } from './ui';
 
-const RIBBONS = [
-  { id: 'marigold', name: 'Marigold', hex: '#E07A16' },
-  { id: 'emerald', name: 'Emerald', hex: '#0E4D45' },
-  { id: 'crimson', name: 'Crimson', hex: '#9E2A2B' },
-] as const;
+const TIME_SLOTS = ['10:00 AM – 12:00 PM', '12:00 PM – 3:00 PM', '3:00 PM – 6:00 PM', '6:00 PM – 8:30 PM'];
+const INTERESTS = [...PACKAGES.map((p) => p.name), ...PRODUCTS.map((p) => p.name), 'General Consultation'];
 
 export default function Studio() {
-  const addToCart = useStore((s) => s.addToCart);
   const theme = useStore((s) => s.theme);
-  const royal = theme === 'royal';
-  const boxName = (id: string, name: string) =>
-    royal ? ({ emerald: 'Royal Peacock Velvet Trunk', brass: 'Jaipur Pichwai Art Tin', teakwood: 'Hammered Brass & Teak Chest' } as Record<string, string>)[id] ?? name : name;
-  const [finishId, setFinishId] = useState('emerald');
-  const [slots, setSlots] = useState<(typeof SLOT_OPTIONS)[number]>(6);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [note, setNote] = useState('');
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-  const [ribbonId, setRibbonId] = useState<(typeof RIBBONS)[number]['id']>('marigold');
-  const [burst, setBurst] = useState(0);
-  const ribbon = RIBBONS.find((r) => r.id === ribbonId) ?? RIBBONS[0];
+  const swiss = theme === 'swiss';
+  const bookedPackage = useStore((s) => s.bookedPackage);
+  const setBookedPackage = useStore((s) => s.setBookedPackage);
+  const [chosen, setChosen] = useState(PACKAGES[0].id);
+  const [form, setForm] = useState({
+    name: '', phone: '', branch: BRANCH_LIST[0], interest: PACKAGES[0].name, date: '', slot: TIME_SLOTS[0], notes: '',
+  });
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
 
-  const finish = BOX_FINISHES.find((b) => b.id === finishId)!;
-  const finishName = boxName(finish.id, finish.name);
-  const itemsTotal = picked.reduce((a, id) => {
-    const p = HAMPER_ITEMS.find((x) => x.id === id);
-    return a + (p ? p.prices['250g'] : 0);
-  }, 0);
-  const volumePct = qty >= 50 ? 25 : qty >= 25 ? 18 : qty >= 10 ? 12 : qty >= 5 ? 8 : 0;
-  const subtotal = (finish.price + itemsTotal) * qty;
-  const discount = Math.round((subtotal * volumePct) / 100);
-  const total = subtotal - discount;
-  const fullSlots = picked.length >= slots;
+  useEffect(() => {
+    if (!bookedPackage) return;
+    if (INTERESTS.includes(bookedPackage)) setForm((f) => ({ ...f, interest: bookedPackage }));
+    const pkg = PACKAGES.find((p) => p.name === bookedPackage);
+    if (pkg) setChosen(pkg.id);
+    setBookedPackage(null);
+  }, [bookedPackage, setBookedPackage]);
 
-  const toggle = (id: string) => {
-    setAdded(false);
-    if (!picked.includes(id)) setBurst(Date.now());
-    setPicked((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= slots ? [...prev.slice(1), id] : [...prev, id]);
-  };
-  const changeSlots = (n: (typeof SLOT_OPTIONS)[number]) => { setSlots(n); setPicked((p) => p.slice(0, n)); };
-
-  const gridCols = slots === 9 ? 'grid-cols-3' : slots === 6 ? 'grid-cols-3' : 'grid-cols-2';
-  const cellH = slots === 9 ? 'aspect-[4/3]' : slots === 6 ? 'aspect-square' : 'aspect-[4/3]';
-
-  const addHamper = () => {
-    const names = picked.map((id) => HAMPER_ITEMS.find((x) => x.id === id)?.name).join(' · ') || 'Empty slots to be curated';
-    addToCart({
-      productId: `hamper-${finishId}-${slots}`, custom: true,
-      name: `Care Package — ${finishName}`,
-      meta: `${slots} items · ${picked.length} selected · ${ribbon.name} wrap${note ? ` · Note: “${note.slice(0, 40)}”` : ''} · ${names.slice(0, 60)}`,
-      unitPrice: Math.round(total / qty), qty, image: HAMPER_ITEMS[0]?.image,
-    });
-    setAdded(true);
+  const pickPackage = (id: string) => {
+    const pkg = PACKAGES.find((p) => p.id === id);
+    if (!pkg) return;
+    setChosen(id);
+    setForm((f) => ({ ...f, interest: pkg.name }));
+    setSubmitted(false);
   };
 
-  const previewItems = useMemo(() => picked.map((id) => HAMPER_ITEMS.find((x) => x.id === id)!).filter(Boolean), [picked]);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const phone = form.phone.replace(/\D/g, '');
+    if (form.name.trim().length < 2) { setError('Please enter your name.'); return; }
+    if (!/^\d{10}$/.test(phone)) { setError('Please enter a valid 10-digit mobile number.'); return; }
+    if (!form.date) { setError('Please choose a preferred date.'); return; }
+    setError('');
+    setSubmitted(true);
+  };
+
+  const update = (key: keyof typeof form, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setSubmitted(false);
+  };
+
+  const activePackage = PACKAGES.find((p) => p.id === chosen) ?? PACKAGES[0];
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-24 pt-36 sm:px-6 lg:px-8 lg:pt-44">
-      <Eyebrow>Build Your Own Care Package · Signature Studio</Eyebrow>
-      <h1 className="mt-3 max-w-2xl font-serif-luxe text-4xl font-semibold leading-tight sm:text-6xl">Compose a care package for your <em className="text-saffronDark">family</em></h1>
-      <p className="mt-4 max-w-xl text-muted">Choose a finish, fill your slots jar by jar, and watch it come together live. Price updates as you compose — corporate volume discounts apply automatically.</p>
+      <Eyebrow>Smile Packages &amp; Appointments</Eyebrow>
+      <h1 className="mt-3 max-w-2xl font-serif-luxe text-4xl font-semibold leading-tight sm:text-6xl">
+        Complete care for your <em className="text-saffronDark">smile</em>
+      </h1>
+      <p className="mt-4 max-w-xl text-muted">
+        Choose a smile package, then book a visit at Annanur or Ayappakkam. Our team will confirm your slot by phone. Indicative package cost is shared at consultation.
+      </p>
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        {/* LEFT: configurator */}
-        <div className="space-y-8">
-          <div>
-            <Step n="1" title="Choose your box finish" />
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {BOX_FINISHES.map((b) => (
-                <button key={b.id} onClick={() => setFinishId(b.id)} aria-pressed={finishId === b.id}
-                  className={`rounded-3xl p-2 text-left ring-2 transition-all duration-500 ${finishId === b.id ? 'bg-card shadow-luxe' : 'bg-card/60 hover:bg-card'}`}
-                  style={{ ['--tw-ring-color' as string]: finishId === b.id ? b.ring : 'transparent' }}>
-                  <span className="block h-20 rounded-2xl shadow-inner" style={{ background: b.swatch }} />
-                  <span className="flex items-start justify-between gap-2 px-2 pb-1 pt-3">
-                    <span><span className="block text-sm font-extrabold leading-tight">{boxName(b.id, b.name)}</span><span className="mt-0.5 block text-[11px] text-muted">{b.desc}</span></span>
-                    <span className="text-sm font-extrabold text-saffronDark">+{inr(b.price)}</span>
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {PACKAGES.map((pkg, i) => {
+          const active = chosen === pkg.id;
+          return (
+            <Reveal key={pkg.id} delay={i * 0.06}>
+              <button onClick={() => pickPackage(pkg.id)} aria-pressed={active}
+                className={`flex h-full w-full flex-col overflow-hidden rounded-[1.4rem] bg-card text-left shadow-soft ring-2 transition-all duration-500 ${active ? 'ring-saffron shadow-luxe' : 'ring-ink/5 hover:ring-saffron/50'}`}>
+                <span className="relative block aspect-[4/3] overflow-hidden bg-sand">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pkg.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  {pkg.badge && <span className="absolute left-3 top-3 rounded-full bg-saffron px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-onaccent">{pkg.badge}</span>}
+                  {active && <span className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-espresso text-cream"><Check size={15} strokeWidth={3} /></span>}
+                </span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className={`font-serif-luxe text-xl font-semibold leading-tight ${swiss ? 'font-bold' : ''}`}>{pkg.name}</span>
+                  <span className="mt-1.5 block text-[13px] leading-relaxed text-muted">{pkg.tagline}</span>
+                  <span className="mt-4 block text-[10px] font-bold uppercase tracking-[0.2em] text-saffronDark">Best for</span>
+                  <span className="block text-xs font-semibold text-ink">{pkg.bestFor}</span>
+                  <span className="mt-4 block text-[11px] font-bold uppercase tracking-[0.2em] text-muted">Includes</span>
+                  <span className="mt-2 block space-y-1.5">
+                    {pkg.includes.slice(0, 3).map((x) => (
+                      <span key={x} className="flex items-start gap-1.5 text-xs leading-snug text-muted"><Check size={13} className="mt-0.5 shrink-0 text-cardamom" />{x}</span>
+                    ))}
+                    {pkg.includes.length > 3 && <span className="block text-[11px] font-semibold text-muted">+ {pkg.includes.length - 3} more inclusions</span>}
                   </span>
-                </button>
-              ))}
-            </div>
-          </div>
+                  <span className={`mt-5 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition-colors ${active ? 'bg-espresso text-cream' : 'bg-sand text-ink'}`}>
+                    {active ? 'Selected — book below' : 'Choose this package'}
+                  </span>
+                </span>
+              </button>
+            </Reveal>
+          );
+        })}
+      </div>
 
-          <div>
-            <Step n="2" title="How many jars?" />
-            <div className="mt-3 flex gap-2">
-              {SLOT_OPTIONS.map((n) => (
-                <button key={n} onClick={() => changeSlots(n)} aria-pressed={slots === n}
-                  className={`rounded-full px-6 py-3 text-sm font-extrabold transition-all ${slots === n ? 'bg-espresso text-cream shadow' : 'bg-card text-muted ring-1 ring-ink/10 hover:ring-saffron'}`}>
-                  {n} jars{n === 9 ? ' · Grand' : n === 6 ? ' · Classic' : ' · Petit'}
-                </button>
-              ))}
-              <span className={`ml-auto self-center text-xs font-bold ${fullSlots ? 'text-cardamom' : 'text-saffronDark'}`}>{picked.length}/{slots} filled{fullSlots ? ' — beautiful' : ''}</span>
+      <div id="book" className="mt-16 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <Reveal>
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-saffron">
+              <span className="inline-block h-px w-10 bg-saffron" /> Book an appointment
+            </p>
+            <h2 className="mt-3 font-serif-luxe text-3xl font-semibold leading-tight sm:text-4xl">Book a visit at your <em className="text-saffronDark">nearest branch</em></h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
+              Share your details and we will call you back to confirm the date and time. For urgent pain or same-day care, please call us directly.
+            </p>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <div className="mt-7 space-y-4 rounded-[1.5rem] bg-sand/70 p-6 ring-1 ring-ink/5">
+              <p className="flex items-start gap-3 text-sm"><MapPin size={17} className="mt-0.5 shrink-0 text-saffron" /><span><b className="block">Annanur (Main Branch)</b><span className="text-muted">2771, TNHB Rd, Rajammal Nagar, TNHB Colony, Annanur, Ayappakkam, Chennai 600077</span></span></p>
+              <p className="flex items-start gap-3 text-sm"><MapPin size={17} className="mt-0.5 shrink-0 text-saffron" /><span><b className="block">Ayappakkam Branch</b><span className="text-muted">No: 5, Thiruverkadu Main Road, Near Sri Amman Traders, Ayappakkam, Chennai 600077</span></span></p>
+              <p className="flex items-center gap-3 text-sm"><Clock size={17} className="shrink-0 text-saffron" /><span className="text-muted">{CLINIC_HOURS}</span></p>
+              <a href={CLINIC_PHONE_HREF} className="flex items-center gap-3 text-sm font-bold hover:text-saffronDark"><Phone size={17} className="shrink-0 text-saffron" />{CLINIC_PHONE}</a>
+              <p className="flex items-center gap-3 text-xs text-muted"><ShieldCheck size={15} className="shrink-0 text-cardamom" /> Safe &amp; sterile protocols · In-clinic RVG X-ray</p>
             </div>
-          </div>
+          </Reveal>
+        </div>
 
-          <div>
-            <Step n="3" title="Tap jars to fill the box — or drag them onto the preview" />
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {HAMPER_ITEMS.map((p) => {
-                const sel = picked.includes(p.id); const order = picked.indexOf(p.id);
-                return (
-                  <button key={p.id}
-                    draggable onDragStart={(e: React.DragEvent) => e.dataTransfer.setData('text/plain', p.id)}
-                    onClick={() => toggle(p.id)} aria-pressed={sel}
-                    className={`group relative overflow-hidden rounded-2xl bg-card text-left shadow-soft ring-2 transition-all ${sel ? 'scale-[0.97] ring-saffron' : 'hover:ring-saffron/50'}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image} alt={p.name} loading="lazy" draggable={false} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    <span className="block px-3 py-2.5">
-                      <span className="block truncate text-xs font-bold">{p.name}</span>
-                      <span className="block text-[11px] font-semibold text-muted">250g jar · {inr(p.prices['250g'])}</span>
-                    </span>
-                    <AnimatePresence>
-                      {sel && (
-                        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-                          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-saffron text-[11px] font-extrabold text-onaccent shadow">
-                          {order + 1}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
+        <Reveal delay={0.12}>
+          <div className="rounded-[1.6rem] bg-card p-6 shadow-luxe ring-1 ring-ink/5 sm:p-8">
+            <AnimatePresence mode="wait">
+              {submitted ? (
+                <motion.div key="done" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                  className="py-6 text-center">
+                  <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cardamom text-cream"><CalendarCheck size={28} /></span>
+                  <h3 className="mt-4 font-serif-luxe text-3xl font-semibold">Thank you, {form.name.trim().split(' ')[0]}!</h3>
+                  <p className="mx-auto mt-2 max-w-sm text-sm text-muted">Your appointment request for <b className="text-ink">{form.interest}</b> at <b className="text-ink">{form.branch}</b> on <b className="text-ink">{form.date}</b> ({form.slot}) is noted. Our team will call you on {form.phone} to confirm.</p>
+                  <p className="mt-3 text-xs font-semibold text-cardamom">This form does not send data to a server. Please call us if you need an earlier slot.</p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <a href={CLINIC_PHONE_HREF} className="inline-flex items-center gap-2 rounded-full bg-espresso px-6 py-3 text-xs font-bold text-cream hover:bg-saffron hover:text-ink"><Phone size={14} /> Call {CLINIC_PHONE}</a>
+                    <button onClick={() => setSubmitted(false)} className="rounded-full bg-sand px-6 py-3 text-xs font-bold text-ink hover:bg-saffron">Edit request</button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.form key="form" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="flex items-center gap-2 font-serif-luxe text-2xl font-semibold"><Sparkles size={19} className="text-saffron" /> Appointment request</h3>
+                    <span className="hidden rounded-full bg-sand px-3 py-1.5 text-[11px] font-bold text-muted sm:block">{activePackage.name}</span>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Full name">
+                      <input value={form.name} onChange={(e) => update('name', e.target.value)} placeholder="Your name" autoComplete="name"
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
+                    </Field>
+                    <Field label="Mobile number">
+                      <input value={form.phone} onChange={(e) => update('phone', e.target.value.replace(/[^\d+\s]/g, '').slice(0, 14))} placeholder="10-digit mobile" inputMode="tel" autoComplete="tel"
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
+                    </Field>
+                    <Field label="Branch">
+                      <select value={form.branch} onChange={(e) => update('branch', e.target.value)}
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron">
+                        {BRANCH_LIST.map((b) => <option key={b}>{b}</option>)}
+                      </select>
+                    </Field>
+                    <Field label="Service or package">
+                      <select value={form.interest} onChange={(e) => update('interest', e.target.value)}
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron">
+                        {INTERESTS.map((x) => <option key={x}>{x}</option>)}
+                      </select>
+                    </Field>
+                    <Field label="Preferred date">
+                      <input type="date" value={form.date} onChange={(e) => update('date', e.target.value)}
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
+                    </Field>
+                    <Field label="Preferred time">
+                      <select value={form.slot} onChange={(e) => update('slot', e.target.value)}
+                        className="w-full rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron">
+                        {TIME_SLOTS.map((s) => <option key={s}>{s}</option>)}
+                      </select>
+                    </Field>
+                  </div>
+                  <Field label="Message (optional)">
+                    <textarea value={form.notes} onChange={(e) => update('notes', e.target.value.slice(0, 200))} rows={3}
+                      placeholder="Tell us about your dental concern or any preferred doctor."
+                      className="w-full resize-none rounded-2xl bg-page px-4 py-3 text-sm ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
+                  </Field>
+                  {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+                  <button type="submit" className="liquid-btn flex w-full items-center justify-center gap-2 rounded-full bg-saffron py-4 text-sm font-bold text-onaccent transition-colors hover:text-ink">
+                    <CalendarCheck size={17} /> Request Appointment
                   </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-[11px] text-muted">Tip: drag a jar straight onto the box preview on desktop, or simply tap.</p>
+                  <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted"><User size={13} /> We call you back to confirm. Your details are not shared.</p>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
-
-          <div>
-            <Step n="4" title="Silk ribbon & keepsake card" />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {RIBBONS.map((r) => (
-                <button key={r.id} onClick={() => setRibbonId(r.id)} aria-pressed={ribbonId === r.id}
-                  className={`flex items-center gap-2.5 rounded-full bg-card py-2 pl-2.5 pr-5 text-sm font-bold shadow-soft ring-2 transition-all ${ribbonId === r.id ? 'ring-saffron' : 'ring-transparent hover:ring-saffron/40'}`}>
-                  <span className="h-7 w-7 rounded-full shadow-inner ring-1 ring-ink/10" style={{ background: `linear-gradient(135deg, ${r.hex}, ${r.hex}99)` }} />
-                  {r.name}
-                </button>
-              ))}
-              <span className="self-center text-xs font-semibold text-muted">The note below is printed on an illustrated keepsake card.</span>
-            </div>
-          </div>
-
-          <div>
-            <Step n="5" title="Gold-foil gift note (optional)" />
-            <div className="relative mt-3">
-              <PenLine size={16} className="absolute left-4 top-4 text-saffron" />
-              <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 140))} rows={3}
-                placeholder="“Dear Aarav & Meera — wishing you a golden beginning. With love, the Sharmas”"
-                className="w-full resize-none rounded-3xl bg-card py-3.5 pl-11 pr-4 text-sm shadow-soft ring-1 ring-ink/10 focus:outline-none focus:ring-saffron" />
-              <span className="absolute bottom-3 right-4 text-[10px] font-bold text-muted">{note.length}/140</span>
-            </div>
-          </div>
-
-          <div>
-            <Step n="6" title="How many hampers?" />
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <span className="flex items-center gap-2 rounded-full bg-card px-2 py-2 shadow-soft ring-1 ring-ink/10">
-                <button aria-label="Fewer hampers" onClick={() => setQty(Math.max(1, qty - 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-sand font-extrabold">−</button>
-                <input type="number" min={1} max={500} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
-                  className="w-16 text-center text-sm font-extrabold focus:outline-none" aria-label="Number of hampers" />
-                <button aria-label="More hampers" onClick={() => setQty(Math.min(500, qty + 1))} className="flex h-9 w-9 items-center justify-center rounded-full bg-sand font-extrabold">+</button>
-              </span>
-              {[{ n: 5, d: '8% off' }, { n: 10, d: '12% off' }, { n: 25, d: '18% off' }, { n: 50, d: '25% off' }].map((t) => (
-                <button key={t.n} onClick={() => setQty(t.n)} className={`rounded-full px-4 py-2 text-xs font-bold ring-1 transition ${qty >= t.n ? 'bg-cardamom text-onaccent ring-cardamom' : 'bg-card text-muted ring-ink/10 hover:ring-cardamom'}`}>
-                  {t.n}+ × {t.d}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-muted"><Building2 size={13} className="text-cardamom" /> Ordering for office, wedding or festive bulk? Discounts apply instantly — GST invoice included.</p>
-          </div>
-        </div>
-
-        {/* RIGHT: live preview */}
-        <div className="lg:sticky lg:top-36">
-          <div className="overflow-hidden rounded-[1.8rem] bg-espresso text-cream shadow-luxe">
-            <div className={`relative p-5 transition-all duration-700 sm:p-6`} style={{ background: `linear-gradient(160deg, ${finish.ring}33, transparent 55%)` }}>
-              <span className="absolute inset-x-0 top-0 h-2.5 transition-colors duration-500" style={{ background: ribbon.hex }} aria-hidden />
-              <div className="flex items-center justify-between">
-                <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-brass"><Gift size={14} /> Live preview</p>
-                <span className="rounded-full bg-page/10 px-3 py-1 text-[10px] font-bold ring-1 ring-page/25">{finishName}</span>
-              </div>
-              <div className="relative mt-4 rounded-[1.2rem] bg-black/25 p-3 ring-1 ring-page/15"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id && !picked.includes(id)) toggle(id); }}>
-                <div className={`grid ${gridCols} gap-2.5`}>
-                  {Array.from({ length: slots }).map((_, i) => {
-                    const item = previewItems[i];
-                    return (
-                      <motion.div key={item ? item.id : `empty-${i}`} layout
-                        initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 260, damping: 15 }}
-                        className={`${cellH} relative overflow-hidden rounded-xl ${item ? 'bg-card' : 'flex items-center justify-center border border-dashed border-alabaster/35 bg-page/5'}`}>
-                        {item ? (
-                          <>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-                            <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-espresso/85 px-2 pb-1.5 pt-4 text-[9px] font-bold text-cream">{item.name}</span>
-                          </>
-                        ) : (
-                          <span className="text-center text-[10px] font-bold uppercase tracking-widest text-cream/60">Slot {i + 1}</span>
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-                {burst > 0 && <PetalBurst key={burst} onDone={() => setBurst(0)} />}
-              </div>
-              <AnimatePresence>
-                {note && (
-                  <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    className="mt-4 rounded-xl bg-page px-4 py-3 text-center font-serif-luxe text-base italic text-ink shadow">
-                    “{note}”
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </div>
-            <div className="border-t border-alabaster/15 px-6 py-5">
-              <div className="space-y-1.5 text-sm text-cream/80">
-                <p className="flex justify-between"><span>{finishName} box</span><span className="font-bold text-cream">{inr(finish.price * qty)}</span></p>
-                <p className="flex justify-between"><span>{picked.length} items selected</span><span className="font-bold text-cream">{inr(itemsTotal * qty)}</span></p>
-                {volumePct > 0 && <p className="flex justify-between text-brass"><span className="flex items-center gap-1"><BadgePercent size={14} /> Volume discount {volumePct}%</span><span>−{inr(discount)}</span></p>}
-                <p className="flex justify-between border-t border-dashed border-alabaster/25 pt-2 text-lg font-extrabold text-cream"><span>Total</span><span>{inr(total)}</span></p>
-                {qty > 1 && <p className="text-right text-[11px] text-cream/60">{inr(Math.round(total / qty))} per hamper</p>}
-              </div>
-              <motion.button whileTap={{ scale: 0.97 }} onClick={addHamper}
-                className={`liquid-btn mt-4 flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-bold transition-colors ${added ? 'bg-cardamom text-onaccent' : 'bg-saffron text-onaccent hover:text-ink'}`}>
-                {added ? <><Check size={17} /> Added to basket — view cart</> : <><Sparkles size={16} /> Add Hamper to Basket · {inr(total)}</>}
-              </motion.button>
-              <p className="mt-2.5 text-center text-[11px] text-cream/55">Hand-packed in 24h · free shipping over ₹999 · COD available</p>
-            </div>
-          </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
 }
 
-function Step({ n, title }: { n: string; title: string }) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 font-serif-luxe text-2xl font-semibold">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-saffron font-sans text-xs font-extrabold text-onaccent shadow">{n}</span>{title}
-    </h2>
-  );
-}
-
-function PetalBurst({ onDone }: { onDone: () => void }) {
-  const petals: [number, number][] = [
-    [-90, -70], [-40, -105], [30, -95], [85, -60], [110, 10],
-    [70, 60], [10, 95], [-55, 80], [-105, 25], [0, -60],
-  ];
-  return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center" aria-hidden>
-      {petals.map(([x, y], i) => (
-        <motion.span key={i} initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-          animate={{ x, y, opacity: 0, scale: 0.5, rotate: x }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-          onAnimationComplete={i === 0 ? onDone : undefined}
-          className="absolute h-2.5 w-2.5 rounded-full"
-          style={{ background: i % 3 === 0 ? '#9E2A2B' : i % 3 === 1 ? '#E07A16' : '#B8860B' }} />
-      ))}
-    </div>
+    <label className="block">
+      <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted">{label}</span>
+      <span className="mt-1.5 block">{children}</span>
+    </label>
   );
 }
