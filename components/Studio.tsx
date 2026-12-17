@@ -61,7 +61,7 @@ export default function Studio() {
         Complete care for your <em className="text-saffronDark">smile</em>
       </h1>
       <p className="mt-4 max-w-xl text-muted">
-        Choose a smile package, then book a visit at Annanur or Ayappakkam. Our team will confirm your slot by phone. Indicative package cost is shared at consultation.
+        Choose a smile package, then book a visit at Annanur or Ayappakkam. Our team will confirm your slot by phone.
       </p>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -7,7 +7,7 @@ import { useStore } from '@/lib/store';
 import ProductCard from './ProductCard';
 import { Eyebrow, Stars } from './ui';
 
-export default function Shop() {
+export default function Services() {
   const theme = useStore((s) => s.theme);
   const swiss = theme === 'swiss';
   const [cat, setCat] = useState('All');

@@ -8,9 +8,9 @@ import Footer from '@/components/Footer';
 import Preloader from '@/components/Preloader';
 import QuickView from '@/components/QuickView';
 import SpotlightAura from '@/components/SpotlightAura';
-import Shop from '@/components/Shop';
+import Services from '@/components/Services';
 import Studio from '@/components/Studio';
-import { Hero, RoyalHero, SwissHero, WellnessShowcase, SwissGoalMatrix, SwissLedger, Marquee, Bento, OriginExplorer, Bestsellers, GiftingBanner, Ritual, StatsBar } from '@/components/HomeSections';
+import { Hero, RoyalHero, SwissHero, WellnessShowcase, SwissGoalMatrix, SwissLedger, Marquee, Bento, BranchExplorer, ServicesCarousel, AppointmentBanner, Ritual, StatsBar } from '@/components/HomeSections';
 import { useStore } from '@/lib/store';
 import { applyTheme, getTheme } from '@/lib/themes';
 
@@ -55,13 +55,13 @@ export default function Page() {
               {theme === 'royal' && <WellnessShowcase />}
               {theme === 'swiss' && <SwissGoalMatrix />}
               <StatsBar />
-              {theme === 'swiss' ? <SwissLedger /> : <OriginExplorer />}
-              <Bestsellers />
-              <GiftingBanner />
+              {theme === 'swiss' ? <SwissLedger /> : <BranchExplorer />}
+              <ServicesCarousel />
+              <AppointmentBanner />
               <Ritual />
             </>
           )}
-          {view === 'services' && <Shop />}
+          {view === 'services' && <Services />}
           {view === 'packages' && <Studio />}
         </motion.main>
       </AnimatePresence>

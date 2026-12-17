@@ -4,7 +4,7 @@ import { ArrowRight, ArrowDown, Sparkles, Leaf, HandHeart, PackageCheck, Chevron
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PRODUCTS, ORIGINS_STORY, CLINIC_BRANCHES, type Product } from '@/lib/data';
+import { PRODUCTS, BRANCH_STORY, CLINIC_BRANCHES, type Product } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import ProductCard from './ProductCard';
 import { Reveal, MagneticButton, TiltCard, Eyebrow, EASE } from './ui';
@@ -66,7 +66,7 @@ export function Hero() {
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.9, ease: EASE }}
           className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton onClick={() => document.getElementById('bestsellers')?.scrollIntoView({ behavior: 'smooth' })}>
+          <MagneticButton onClick={() => document.getElementById('services-carousel')?.scrollIntoView({ behavior: 'smooth' })}>
             Explore Services <ArrowDown size={16} />
           </MagneticButton>
                       <MagneticButton dark onClick={() => { go('packages'); window.scrollTo({ top: 0 }); }} className="!bg-page !text-ink hover:!text-cream">
@@ -142,8 +142,8 @@ export function Bento() {
   );
 }
 
-/* ---------------- ORIGIN EXPLORER (GSAP pinned) ---------------- */
-export function OriginExplorer() {
+/* ---------------- BRANCH EXPLORER (GSAP pinned) ---------------- */
+export function BranchExplorer() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -161,7 +161,7 @@ export function OriginExplorer() {
         scrollTrigger: {
           trigger: sectionRef.current, start: 'top top', end: () => `+=${track.scrollWidth - window.innerWidth}`,
           scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-          onUpdate: (self) => setActive(Math.min(ORIGINS_STORY.length - 1, Math.floor(self.progress * ORIGINS_STORY.length))),
+          onUpdate: (self) => setActive(Math.min(BRANCH_STORY.length - 1, Math.floor(self.progress * BRANCH_STORY.length))),
         },
       });
     }, sectionRef);
@@ -169,7 +169,7 @@ export function OriginExplorer() {
   }, []);
 
   return (
-    <section id="origins" ref={sectionRef} className="grain relative overflow-hidden bg-cardamom text-cream">
+    <section id="branches" ref={sectionRef} className="grain relative overflow-hidden bg-cardamom text-cream">
       <div className="pointer-events-none absolute inset-0 opacity-[0.07]">
         <svg viewBox="0 0 1200 600" className="h-full w-full" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#FAF7F2" strokeWidth="1.2">
           <circle cx="200" cy="300" r="180" /><circle cx="560" cy="260" r="130" /><circle cx="900" cy="320" r="200" />
@@ -181,15 +181,15 @@ export function OriginExplorer() {
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif-luxe text-4xl font-semibold sm:text-5xl">From two <em className="text-brass">branches</em> to your smile</h2>
           <div className="flex items-center gap-2 pb-1">
-            {ORIGINS_STORY.map((o, i) => (
+            {BRANCH_STORY.map((o, i) => (
               <span key={o.id} className={`h-1.5 rounded-full transition-all duration-700 ${i === active ? 'w-10 bg-saffron' : 'w-4 bg-page/35'}`} />
             ))}
-            <span className="ml-3 text-xs font-bold uppercase tracking-widest text-cream/80">{ORIGINS_STORY[active].region}</span>
+            <span className="ml-3 text-xs font-bold uppercase tracking-widest text-cream/80">{BRANCH_STORY[active].region}</span>
           </div>
         </div>
       </div>
       <div ref={trackRef} className="relative z-10 flex w-max gap-6 px-4 py-12 sm:px-6 lg:px-8">
-        {ORIGINS_STORY.map((o, i) => (
+        {BRANCH_STORY.map((o, i) => (
           <article key={o.id} className="group w-[82vw] max-w-[560px] shrink-0 overflow-hidden rounded-[1.6rem] bg-page text-ink shadow-luxe sm:w-[52vw] lg:w-[38vw]">
             <div className="relative h-64 overflow-hidden sm:h-72">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -234,12 +234,12 @@ export function OriginExplorer() {
 }
 function ShieldCheckIcon(props: { size?: number }) { return <PackageCheck {...props} />; }
 
-/* ---------------- BESTSELLERS CAROUSEL ---------------- */
-export function Bestsellers() {
+/* ---------------- SERVICES CAROUSEL ---------------- */
+export function ServicesCarousel() {
   const track = useRef<HTMLDivElement>(null);
   const scrollBy = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * 380, behavior: 'smooth' });
   return (
-    <section id="bestsellers" className="bg-sand/60 py-20 lg:py-24">
+    <section id="services-carousel" className="bg-sand/60 py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -264,8 +264,8 @@ export function Bestsellers() {
   );
 }
 
-/* ---------------- GIFTING BANNER + RITUAL ---------------- */
-export function GiftingBanner() {
+/* ---------------- APPOINTMENT BANNER + RITUAL ---------------- */
+export function AppointmentBanner() {
   const go = useStore((s) => s.go);
   const theme = useStore((s) => s.theme);
   return (
@@ -725,7 +725,7 @@ export function SwissLedger() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  const story = ORIGINS_STORY[active];
+  const story = BRANCH_STORY[active];
   const spec = LEDGER_SPECS[active];
   const rows: [string, string][] = [
     ['Branch', story.region],
@@ -760,7 +760,7 @@ export function SwissLedger() {
           </div>
         </div>
         <div>
-          {ORIGINS_STORY.map((o, i) => (
+          {BRANCH_STORY.map((o, i) => (
             <article key={o.id} ref={(el) => { blocksRef.current[i] = el; }}
               className={`border-b border-ink/15 px-4 py-14 transition-opacity duration-500 sm:px-6 lg:px-8 ${active === i ? 'opacity-100' : 'opacity-60'}`}>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.26em] text-saffronDark">Entry 0{i + 1} · {o.region} · {o.country}</p>

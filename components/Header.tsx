@@ -50,7 +50,7 @@ export default function Header() {
               {view === l.view && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-sand ring-1 ring-saffron/30" transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} />}
             </button>
           ))}
-          <button onClick={() => scrollTo('origins')}
+          <button onClick={() => scrollTo('branches')}
             className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors hover:text-ink">Branches</button>
         </nav>
 
@@ -74,7 +74,7 @@ export default function Header() {
               {LINKS.map((l) => (
                 <button key={l.view} onClick={() => nav(l.view)} className="block w-full rounded-xl px-4 py-3 text-left font-serif-luxe text-xl font-semibold hover:bg-sand">{l.label}</button>
               ))}
-              <button onClick={() => scrollTo('origins')} className="block w-full rounded-xl px-4 py-3 text-left font-serif-luxe text-xl font-semibold hover:bg-sand">Branches</button>
+              <button onClick={() => scrollTo('branches')} className="block w-full rounded-xl px-4 py-3 text-left font-serif-luxe text-xl font-semibold hover:bg-sand">Branches</button>
               <a href={CLINIC_PHONE_HREF} className="mt-2 flex items-center justify-center gap-2 rounded-full bg-espresso px-5 py-3 text-sm font-bold text-cream"><Phone size={16} /> Call {CLINIC_PHONE}</a>
               <ThemeSwitcher inMenu />
             </div>

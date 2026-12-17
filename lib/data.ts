@@ -50,8 +50,8 @@ export const PRODUCTS: Product[] = [
     image: img('photo-1609840114035-3c981b782dfe'), badge: 'Invisalign', rating: 4.9, reviews: 167,
     duration: 'Braces · Clear aligners',
     description: 'Invisalign clear aligners and braces by an experienced orthodontist for a perfectly aligned smile.',
-    details: [{ label: 'Duration', value: '6–18 months' }, { label: 'Type', value: 'Aligners / Braces' }, { label: 'Consult', value: 'Included' }, { label: 'EMI', value: 'Available' }],
-    notes: ['Invisalign certified', 'Modern solutions', 'EMI options'],
+    details: [{ label: 'Duration', value: '6–18 months' }, { label: 'Type', value: 'Aligners / Braces' }, { label: 'Consult', value: 'Included' }, { label: 'Follow-up', value: 'Included' }],
+    notes: ['Invisalign certified', 'Modern solutions', 'Custom plan'],
   },
   {
     id: 'implants', name: 'Dental Implants', tagline: 'Permanent, natural-looking tooth replacement',
@@ -104,7 +104,7 @@ export const PACKAGES: SmilePackage[] = [
   {
     id: 'complete-smile', name: 'Complete Smile Makeover', tagline: 'A planned combination of treatments for your best smile.',
     bestFor: 'Multiple dental concerns', badge: 'Custom Plan', image: img('photo-1629909613654-28e377c37b09'),
-    includes: ['Detailed consultation with a specialist', 'Digital X-ray and full smile assessment', 'Priority treatment plan and cost estimate', 'Root canal, implants, braces or whitening as needed', 'Dedicated follow-up visits'],
+    includes: ['Detailed consultation with a specialist', 'Digital X-ray and full smile assessment', 'Priority treatment plan from your specialist', 'Root canal, implants, braces or whitening as needed', 'Dedicated follow-up visits'],
   },
   {
     id: 'family-care', name: 'Family Dental Care', tagline: 'One caring dental home for every member of your family.',
@@ -114,7 +114,7 @@ export const PACKAGES: SmilePackage[] = [
 ];
 
 export interface BranchStory { id: string; region: string; country: string; title: string; body: string; stat: string; statLabel: string; image: string; product: string; }
-export const ORIGINS_STORY: BranchStory[] = [
+export const BRANCH_STORY: BranchStory[] = [
   { id: 'annanur', region: 'Annanur (Main Branch)', country: 'Chennai · TNHB Colony', title: 'Our main branch on TNHB Road', body: '2771, TNHB Rd, Rajammal Nagar, TNHB Colony, Annanur, Ayappakkam, Tamil Nadu 600077. Equipped with in-clinic RVG digital X-ray.', stat: '2', statLabel: 'branches', image: img('photo-1629909613654-28e377c37b09'), product: 'Root Canal Treatment' },
   { id: 'ayappakkam', region: 'Ayappakkam Branch', country: 'Chennai · Thiruverkadu Main Rd', title: 'A second branch for your convenience', body: 'No: 5, Thiruverkadu Main Road, Near Sri Amman Traders, Ayappakkam, Chennai, Tamil Nadu 600077.', stat: '10+', statLabel: 'years of care', image: img('photo-1588776814546-1ffcf47267a5'), product: 'Dental Checkups' },
   { id: 'drnaveen', region: 'Dr. Naveen Kumar Vasan', country: 'Chief Dental Surgeon & Owner', title: 'Expert in root canal & rotary endodontics', body: 'Certified in Continuing Dental Education (CDE) in Rotary Endodontics, delivering precise, gentle and personalised care.', stat: '4+', statLabel: 'specialist doctors', image: img('photo-1609840114035-3c981b782dfe'), product: 'Root Canal Treatment' },
